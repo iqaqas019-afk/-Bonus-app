@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>-Bonus</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #090d16; color: #f8fafc; padding-bottom: 74px; }
+    .wrap { max-width: 460px; margin: 0 auto; padding: 16px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .bal { background: linear-gradient(135deg, #10b981, #0f766e); color: #fff; border: none; }
+    input, select, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #374151; background: #090d16; color: #fff; margin-top: 8px; font-size: 14px; }
+    button { background: #10b981; color: #052e16; font-weight: bold; border: none; cursor: pointer; }
+    button.sec { background: #1f2937; color: #e5e7eb; }
+    button.warn { background: #f59e0b; color: #1c1917; }
+    button.bad { background: #ef4444; color: #fff; }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; margin-top: 0; }
+    .hide { display: none; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; background: #090d16; border-top: 1px solid #1f2937; display: flex; max-width: 460px; margin: 0 auto; z-index: 30; }
+    .nav button { margin: 0; border-radius: 0; background: transparent; color: #9ca3af; padding: 14px 6px; }
+    .nav button.active { color: #10b981; background: #111827; }
+    .item { background: #090d16; border: 1px solid #1f2937; border-radius: 10px; padding: 10px; margin-top: 8px; }
+    .muted { color: #9ca3af; font-size: 12px; }
+    .ok { color: #34d399; font-size: 12px; margin-top: 6px; }
+    .err { color: #f87171; font-size: 12px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:bold;font-size:18px;color:#10b981;">-Bonus</div>
+        <div id="topUser" class="muted">Qonaq Müştəri • +994 50 000 00 00</div>
+      </div>
+      <button type="button" id="btnReset" class="sec" style="width:auto;margin:0;padding:8px 12px;">Sıfırla</button>
+    </div>
+
+    <!-- MÜŞTƏRİ -->
+    <div id="sec-customer">
+      <div class="card bal">
+        <div class="muted" style="color:#d1fae5;">Kəsbək Balansı</div>
+        <div id="balView" style="font-size:28px;font-weight:800;margin:4px 0 10px;">12.50 ₼</div>
+        <div class="row" style="align-items:center;">
+          <div style="font-size:13px;">Kod: <strong id="codeView">BN-8492</strong></div>
+          <button type="button" id="btnNewCode" class="sec" style="margin:0;padding:8px;">Yeni Kod</button>
+        </div>
+      </div>
+
+      <div class="card" id="custLoginCard">
+        <div style="font-weight:bold;">Mövcud Müştəri Girişi</div>
+        <input id="dirCPhone" type="text" placeholder="Telefon nömrəsi" />
+        <input id="dirCPin" type="password" placeholder="Müştəri PIN (ilkin: 1111)" />
+        <button type="button" id="btnDirCLogin">Daxil Ol</button>
+        <div id="dirCMsg" class="ok"></div>
+        <button type="button" id="c_btn_forgot" class="sec hide">Şifrəni unutmusunuz?</button>
+        <div id="c_step_phone" class="hide" style="margin-top:8px;">
+          <input id="c_inp_phone" type="text" placeholder="Telefon nömrəsi" />
+          <button type="button" id="c_btn_send_otp">Kod Göndər</button>
+        </div>
+        <div id="c_step_otp" class="hide" style="margin-top:8px;">
+          <div id="c_otp_info" class="ok"></div>
+          <input id="c_inp_otp" type="text" placeholder="OTP kodu yazın" />
+          <button type="button" id="c_btn_check_otp">OTP Təsdiqlə</button>
+        </div>
+        <div id="c_step_pin" class="hide" style="margin-top:8px;">
+          <input id="c_inp_newpin" type="password" placeholder="Yeni kod (PIN) yazın" />
+          <button type="button" id="c_btn_save_pin">Dəyiş</button>
+        </div>
+        <div id="c_st_msg" class="ok"></div>
+      </div>
+
+      <form id="formCustomer" class="card">
+        <div style="font-weight:bold;">Müştəri Qeydiyyatı / Profil</div>
+        <input id="cName" type="text" placeholder="Adınız" required />
+        <input id="cPhone" type="text" placeholder="Telefon" required />
+        <button type="submit">Yadda Saxla</button>
+        <div id="cMsg" class="ok"></div>
+      </form>
+
+      <div class="card">
+        <div style="font-weight:bold;">Təsdiqlənmiş Mağazalar</div>
+        <div id="storeList"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:bold;">Əməliyyat Tarixçəsi</div>
+        <div id="txList"></div>
+        <div id="txDetail" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- SAHİBKAR -->
+    <div id="sec-merchant" class="hide">
+      <div id="mLogin" class="card">
+        <div style="font-weight:bold;">Sahibkar Girişi</div>
+        <select id="mSelect"></select>
+        <input id="mPin" type="password" placeholder="Sahibkar PIN (0000)" />
+        <button type="button" id="btnMLogin">Sahibkar Panelinə Keç</button>
+        <div id="mErr" class="err"></div>
+        <button type="button" id="m_btn_forgot" class="sec hide">Şifrəni unutmusunuz?</button>
+        <div id="m_step_phone" class="hide" style="margin-top:8px;">
+          <input id="m_inp_phone" type="text" placeholder="Telefon nömrəsi" />
+          <button type="button" id="m_btn_send_otp">Kod Göndər</button>
+        </div>
+        <div id="m_step_otp" class="hide" style="margin-top:8px;">
+          <div id="m_otp_info" class="ok"></div>
+          <input id="m_inp_otp" type="text" placeholder="OTP kodu yazın" />
+          <button type="button" id="m_btn_check_otp">OTP Təsdiqlə</button>
+        </div>
+        <div id="m_step_pin" class="hide" style="margin-top:8px;">
+          <input id="m_inp_newpin" type="password" placeholder="Yeni kod (PIN) yazın" />
+          <button type="button" id="m_btn_save_pin">Dəyiş</button>
+        </div>
+        <div id="m_st_msg" class="ok"></div>
+      </div>
+
+      <div id="mPanel" class="hide">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="muted">Aktiv Mağaza</div>
+            <div id="mActiveTitle" style="font-weight:bold;"></div>
+          </div>
+          <button type="button" id="btnMLogout" class="sec" style="width:auto;margin:0;padding:8px 12px;">Çıxış</button>
+        </div>
+
+        <form id="formCalc" class="card">
+          <div style="font-weight:bold;">Alışdan Kəsbək Əlavə Et</div>
+          <input id="posCode" type="text" placeholder="Müştəri kodu (məs: BN-8492)" />
+          <div class="row">
+            <input id="saleAmt" type="number" step="0.01" min="0.01" placeholder="Alış (₼)" required />
+            <input id="saleRate" type="number" min="1" max="50" value="5" placeholder="Faiz %" required />
+          </div>
+          <button type="submit">Balansa Əlavə Et</button>
+          <div id="mTxMsg" class="ok"></div>
+        </form>
+
+        <form id="formPay" class="card">
+          <div style="font-weight:bold;">Balansdan Kəsbəklə Ödəniş</div>
+          <input id="payAmt" type="number" step="0.01" min="0.01" placeholder="Ödəniş (₼)" required />
+          <button type="submit" class="warn">Balansdan Ödə</button>
+          <div id="mPayMsg" class="ok"></div>
+        </form>
+      </div>
+
+      <form id="formApply" class="card">
+        <div style="font-weight:bold;">Yeni Mağaza Müraciəti</div>
+        <input id="newMName" type="text" placeholder="Mağaza adı" required />
+        <div class="row">
+          <input id="newMCat" type="text" placeholder="Kateqoriya (məs: Market)" required />
+          <input id="newMRate" type="number" min="1" max="50" value="7" required />
+        </div>
+        <input id="newMPhone" type="text" placeholder="Telefon" required />
+        <button type="submit">Müraciət Göndər</button>
+        <div id="newMMsg" class="ok"></div>
+      </form>
+    </div>
+
+    <!-- ADMİN -->
+    <div id="sec-admin" class="hide">
+      <div id="aLogin" class="card">
+        <div style="font-weight:bold;">Admin Girişi</div>
+        <input id="aPin" type="password" placeholder="Admin PIN (1234)" />
+        <button type="button" id="btnALogin">Admin Panelinə Keç</button>
+        <div id="aErr" class="err"></div>
+        <button type="button" id="a_btn_forgot" class="sec hide">Şifrəni unutmusunuz?</button>
+        <div id="a_step_phone" class="hide" style="margin-top:8px;">
+          <input id="a_inp_phone" type="text" placeholder="Telefon nömrəsi" />
+          <button type="button" id="a_btn_send_otp">Kod Göndər</button>
+        </div>
+        <div id="a_step_otp" class="hide" style="margin-top:8px;">
+          <div id="a_otp_info" class="ok"></div>
+          <input id="a_inp_otp" type="text" placeholder="OTP kodu yazın" />
+          <button type="button" id="a_btn_check_otp">OTP Təsdiqlə</button>
+        </div>
+        <div id="a_step_pin" class="hide" style="margin-top:8px;">
+          <input id="a_inp_newpin" type="password" placeholder="Yeni kod (PIN) yazın" />
+          <button type="button" id="a_btn_save_pin">Dəyiş</button>
+        </div>
+        <div id="a_st_msg" class="ok"></div>
+      </div>
+
+      <div id="aPanel" class="hide">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-weight:bold;">Admin İdarəetmə Paneli</div>
+          <button type="button" id="btnALogout" class="sec" style="width:auto;margin:0;padding:8px 12px;">Çıxış</button>
+        </div>
+        <div id="adminList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button type="button" id="nb-customer" class="active">Müştəri</button>
+    <button type="button" id="nb-merchant">Sahibkar</button>
+    <button type="button" id="nb-admin">Admin</button>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = "bonus_fixed_v1";
+      const normPhone = (p) => String(p || "").replace(/\D/g, "");
+      const initData = {
+        tab: "customer",
+        balance: 12.5,
+        code: "BN-8492",
+        customer: { name: "Qonaq Müştəri", phone: "+994 50 000 00 00" },
+        pins: { customer: "1111", merchant: "0000", admin: "1234" },
+        mAuth: false,
+        mId: 1,
+        aAuth: false,
+        merchants: [
+          { id: 1, name: "Baku Market", cat: "Market", phone: "+994 50 111 22 33", rate: 5, status: "active" },
+          { id: 2, name: "Aroma Kofe", cat: "Kofe", phone: "+994 55 444 55 66", rate: 8, status: "pending" }
+        ],
+        txs: [
+          { id: 1, type: "earn", store: "Baku Market", code: "BN-8492", amt: 250, delta: 12.5 }
+        ]
+      };
+
+      const loginTries = { customer: 3, merchant: 3, admin: 3 };
+      const recovery = {
+        customer: { step: "off", otp: "", tries: 3 },
+        merchant: { step: "off", otp: "", tries: 3 },
+        admin: { step: "off", otp: "", tries: 3 }
+      };
+
+      let db;
+      try {
+        db = JSON.parse(localStorage.getItem(KEY) || "null") || JSON.parse(JSON.stringify(initData));
+      } catch (_) {
+        db = JSON.parse(JSON.stringify(initData));
+      }
+      db.pins = Object.assign({ customer: "1111", merchant: "0000", admin: "1234" }, db.pins || {});
+
+      function saveDb() {
+        try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
+      }
+
+      function getActiveStore() {
+        return db.merchants.find((m) => m.id === db.mId) || db.merchants[0] || { name: "Mağaza", rate: 5 };
+      }
+
+      function syncRecovery(role) {
+        const st = recovery[role];
+        const btnF = document.getElementById(role + "_btn_forgot");
+        const sP = document.getElementById(role + "_step_phone");
+        const sO = document.getElementById(role + "_step_otp");
+        const sN = document.getElementById(role + "_step_pin");
+        if (btnF) btnF.classList.toggle("hide", st.step !== "prompt");
+        if (sP) sP.classList.toggle("hide", st.step !== "phone");
+        if (sO) sO.classList.toggle("hide", st.step !== "otp");
+        if (sN) sN.classList.toggle("hide", st.step !== "pin");
+      }
+
+      function render() {
+        ["customer", "merchant", "admin"].forEach((t) => {
+          document.getElementById("sec-" + t).classList.toggle("hide", db.tab !== t);
+          document.getElementById("nb-" + t).classList.toggle("active", db.tab === t);
+        });
+
+        document.getElementById("topUser").textContent = `${db.customer.name} • ${db.customer.phone}`;
+        document.getElementById("balView").textContent = Number(db.balance).toFixed(2) + " ₼";
+        document.getElementById("codeView").textContent = db.code;
+
+        const cName = document.getElementById("cName");
+        const cPhone = document.getElementById("cPhone");
+        const dirCPhone = document.getElementById("dirCPhone");
+        if (document.activeElement !== cName) cName.value = db.customer.name;
+        if (document.activeElement !== cPhone) cPhone.value = db.customer.phone;
+        if (document.activeElement !== dirCPhone && !dirCPhone.value) dirCPhone.value = db.customer.phone;
+
+        const activeStores = db.merchants.filter((m) => m.status === "active");
+        const storeListEl = document.getElementById("storeList");
+        storeListEl.innerHTML = activeStores.length
+          ? activeStores.map((m) => `
+              <div class="item" data-store-id="${m.id}" style="cursor:pointer;">
+                <strong>${m.name}</strong> <span class="muted">(${m.cat})</span> — <strong>${m.rate}%</strong>
+                <div class="muted">${m.phone} • Seçmək üçün toxun</div>
+              </div>
+            `).join("")
+          : `<div class="muted" style="margin-top:8px;">Təsdiqlənmiş mağaza yoxdur.</div>`;
+
+        storeListEl.querySelectorAll("[data-store-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            db.mId = Number(el.getAttribute("data-store-id"));
+            db.tab = "merchant";
+            saveDb();
+            render();
+          });
+        });
+
+        const txListEl = document.getElementById("txList");
+        txListEl.innerHTML = db.txs.length
+          ? db.txs.slice(0, 8).map((t, idx) => `
+              <div class="item" data-tx-idx="${idx}" style="cursor:pointer;">
+                <strong>${t.store}</strong> <span class="muted">[${t.code || db.code}]</span> — <strong>${t.type === "earn" ? "+" : "-"}${Number(t.delta).toFixed(2)} ₼</strong>
+              </div>
+            `).join("")
+          : `<div class="muted" style="margin-top:8px;">Əməliyyat yoxdur.</div>`;
+
+        txListEl.querySelectorAll("[data-tx-idx]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const item = db.txs[Number(el.getAttribute("data-tx-idx"))];
+            if (item) {
+              document.getElementById("txDetail").textContent = `${item.store} • Kod: ${item.code || db.code} • Məbləğ: ${Number(item.amt || item.delta).toFixed(2)} ₼ • Fərq: ${Number(item.delta).toFixed(2)} ₼`;
+            }
+          });
+        });
+
+        const mSel = document.getElementById("mSelect");
+        mSel.innerHTML = db.merchants.map((m) => `<option value="${m.id}">${m.name} (${m.rate}% • ${m.status})</option>`).join("");
+        if (db.merchants.some((m) => m.id === db.mId)) mSel.value = String(db.mId);
+
+        document.getElementById("mLogin").classList.toggle("hide", db.mAuth);
+        document.getElementById("mPanel").classList.toggle("hide", !db.mAuth);
+        if (db.mAuth) {
+          const cur = getActiveStore();
+          document.getElementById("mActiveTitle").textContent = `${cur.name} (${cur.rate}%)`;
+          const posCode = document.getElementById("posCode");
+          if (document.activeElement !== posCode && !posCode.value) posCode.value = db.code;
+        }
+
+        document.getElementById("aLogin").classList.toggle("hide", db.aAuth);
+        document.getElementById("aPanel").classList.toggle("hide", !db.aAuth);
+        if (db.aAuth) {
+          const adminList = document.getElementById("adminList");
+          adminList.innerHTML = db.merchants.map((m) => `
+            <div class="item">
+              <div><strong>${m.name}</strong> (${m.cat}) — ${m.rate}% • <span class="muted">${m.status}</span></div>
+              <div class="row" style="margin-top:8px;">
+                <button type="button" data-act="approve" data-id="${m.id}">Təsdiqlə</button>
+                <button type="button" class="bad" data-act="reject" data-id="${m.id}">İmtina</button>
+                <button type="button" class="sec" data-act="rate" data-id="${m.id}">%</button>
+                <button type="button" class="warn" data-act="del" data-id="${m.id}">Sil</button>
+              </div>
+            </div>
+          `).join("");
+
+          adminList.querySelectorAll("button[data-act]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = Number(btn.getAttribute("data-id"));
+              const act = btn.getAttribute("data-act");
+              if (act === "approve") db.merchants = db.merchants.map((m) => (m.id === id ? { ...m, status: "active" } : m));
+              else if (act === "reject") db.merchants = db.merchants.map((m) => (m.id === id ? { ...m, status: "rejected" } : m));
+              else if (act === "rate") {
+                const target = db.merchants.find((m) => m.id === id);
+                if (target) {
+                  const v = parseFloat(prompt("Yeni faiz (%):", target.rate));
+                  if (!isNaN(v) && v >= 1 && v <= 50) target.rate = v;
+                }
+              } else if (act === "del") {
+                db.merchants = db.merchants.filter((m) => m.id !== id);
+              }
+              saveDb();
+              render();
+            });
+          });
+        }
+
+        ["customer", "merchant", "admin"].forEach(syncRecovery);
+      }
+
+      function setupRoleRecovery(role, defaultPhoneFn) {
+        const st = recovery[role];
+        const btnF = document.getElementById(role + "_btn_forgot");
+        const inpP = document.getElementById(role + "_inp_phone");
+        const btnS = document.getElementById(role + "_btn_send_otp");
+        const infoO = document.getElementById(role + "_otp_info");
+        const inpO = document.getElementById(role + "_inp_otp");
+        const btnC = document.getElementById(role + "_btn_check_otp");
+        const inpN = document.getElementById(role + "_inp_newpin");
+        const btnSave = document.getElementById(role + "_btn_save_pin");
+        const msgEl = document.getElementById(role + "_st_msg");
+
+        btnF.addEventListener("click", () => {
+          msgEl.textContent = "";
+          if (!inpP.value && typeof defaultPhoneFn === "function") inpP.value = defaultPhoneFn() || "";
+          st.step = "phone";
+          syncRecovery(role);
+        });
+
+        btnS.addEventListener("click", () => {
+          if (normPhone(inpP.value).length < 7) {
+            msgEl.className = "err";
+            msgEl.textContent = "Düzgün telefon nömrəsi yazın.";
+            return;
+          }
+          st.otp = String(Math.floor(1000 + Math.random() * 9000));
+          st.tries = 3;
+          st.step = "otp";
+          msgEl.textContent = "";
+          infoO.className = "ok";
+          infoO.textContent = `OTP kod göndərildi: ${st.otp} (3 şans)`;
+          inpO.value = "";
+          syncRecovery(role);
+        });
+
+        btnC.addEventListener("click", () => {
+          if (!st.otp) return;
+          if (inpO.value.trim() !== st.otp) {
+            st.tries -= 1;
+            msgEl.className = "err";
+            if (st.tries <= 0) {
+              st.step = "off";
+              st.otp = "";
+              msgEl.textContent = "3 səhv cəhd oldu. Yenidən səhv şifrə daxil edib bərpa edin.";
+              syncRecovery(role);
+            } else {
+              msgEl.textContent = `OTP səhvdir. Qalan şans: ${st.tries}/3`;
+            }
+            return;
+          }
+          st.step = "pin";
+          msgEl.textContent = "";
+          inpN.value = "";
+          syncRecovery(role);
+        });
+
+        btnSave.addEventListener("click", () => {
+          const val = inpN.value.trim();
+          if (val.length < 4) {
+            msgEl.className = "err";
+            msgEl.textContent = "Yeni kod ən az 4 simvol olmalıdır.";
+            return;
+          }
+          db.pins[role] = val;
+          loginTries[role] = 3;
+          saveDb();
+          st.step = "off";
+          st.otp = "";
+          st.tries = 3;
+          inpP.value = "";
+          inpO.value = "";
+          inpN.value = "";
+          syncRecovery(role);
+          msgEl.className = "ok";
+          msgEl.textContent = "Kod dəyişdirildi. İndi yeni kod ilə daxil ola bilərsiniz.";
+        });
+      }
+
+      document.getElementById("nb-customer").addEventListener("click", () => { db.tab = "customer"; saveDb(); render(); });
+      document.getElementById("nb-merchant").addEventListener("click", () => { db.tab = "merchant"; saveDb(); render(); });
+      document.getElementById("nb-admin").addEventListener("click", () => { db.tab = "admin"; saveDb(); render(); });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        db = JSON.parse(JSON.stringify(initData));
+        loginTries.customer = 3; loginTries.merchant = 3; loginTries.admin = 3;
+        saveDb();
+        render();
+      });
+
+      document.getElementById("btnNewCode").addEventListener("click", () => {
+        db.code = "BN-" + Math.floor(1000 + Math.random() * 9000);
+        saveDb();
+        render();
+      });
+
+      document.getElementById("formCustomer").addEventListener("submit", (e) => {
+        e.preventDefault();
+        db.customer.name = document.getElementById("cName").value.trim() || "Müştəri";
+        db.customer.phone = document.getElementById("cPhone").value.trim() || "+994 50 000 00 00";
+        saveDb();
+        document.getElementById("cMsg").textContent = "Yadda saxlandı.";
+        render();
+      });
+
+      document.getElementById("btnDirCLogin").addEventListener("click", () => {
+        const msg = document.getElementById("dirCMsg");
+        const pInp = normPhone(document.getElementById("dirCPhone").value);
+        const pSaved = normPhone(db.customer.phone);
+        const pin = document.getElementById("dirCPin").value.trim();
+
+        if (loginTries.customer <= 0) {
+          msg.className = "err";
+          msg.textContent = "3 səhv cəhd oldu.";
+          recovery.customer.step = "prompt";
+          syncRecovery("customer");
+          return;
+        }
+        if ((pInp && pSaved && pInp !== pSaved) || pin !== db.pins.customer) {
+          loginTries.customer -= 1;
+          msg.className = "err";
+          msg.textContent = loginTries.customer > 0 ? `Telefon və ya PIN səhvdir. Qalan şans: ${loginTries.customer}/3` : "3 səhv cəhd oldu.";
+          recovery.customer.step = "prompt";
+          syncRecovery("customer");
+          return;
+        }
+        loginTries.customer = 3;
+        recovery.customer.step = "off";
+        document.getElementById("dirCPin").value = "";
+        msg.className = "ok";
+        msg.textContent = `${db.customer.name} profilinə daxil oldunuz.`;
+        syncRecovery("customer");
+      });
+
+      document.getElementById("btnMLogin").addEventListener("click", () => {
+        const errEl = document.getElementById("mErr");
+        if (loginTries.merchant <= 0) {
+          errEl.textContent = "3 səhv cəhd oldu. Giriş bloklanıb.";
+          recovery.merchant.step = "prompt";
+          syncRecovery("merchant");
+          return;
+        }
+        const pin = document.getElementById("mPin").value.trim();
+        if (pin !== db.pins.merchant) {
+          loginTries.merchant -= 1;
+          errEl.textContent = `PIN səhvdir. Qalan şans: ${loginTries.merchant}/3`;
+          recovery.merchant.step = "prompt";
+          syncRecovery("merchant");
+          return;
+        }
+        loginTries.merchant = 3;
+        recovery.merchant.step = "off";
+        db.mId = Number(document.getElementById("mSelect").value) || 1;
+        db.mAuth = true;
+        errEl.textContent = "";
+        document.getElementById("mPin").value = "";
+        saveDb();
+        render();
+      });
+
+      document.getElementById("btnMLogout").addEventListener("click", () => { db.mAuth = false; saveDb(); render(); });
+
+      document.getElementById("btnALogin").addEventListener("click", () => {
+        const errEl = document.getElementById("aErr");
+        if (loginTries.admin <= 0) {
+          errEl.textContent = "3 səhv cəhd oldu. Giriş bloklanıb.";
+          recovery.admin.step = "prompt";
+          syncRecovery("admin");
+          return;
+        }
+        const pin = document.getElementById("aPin").value.trim();
+        if (pin !== db.pins.admin) {
+          loginTries.admin -= 1;
+          errEl.textContent = `PIN səhvdir. Qalan şans: ${loginTries.admin}/3`;
+          recovery.admin.step = "prompt";
+          syncRecovery("admin");
+          return;
+        }
+        loginTries.admin = 3;
+        recovery.admin.step = "off";
+        db.aAuth = true;
+        errEl.textContent = "";
+        document.getElementById("aPin").value = "";
+        saveDb();
+        render();
+      });
+
+      document.getElementById("btnALogout").addEventListener("click", () => { db.aAuth = false; saveDb(); render(); });
+
+      document.getElementById("formCalc").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const st = getActiveStore();
+        const code = (document.getElementById("posCode").value || db.code).trim().toUpperCase();
+        const amt = parseFloat(document.getElementById("saleAmt").value);
+        const rate = parseFloat(document.getElementById("saleRate").value);
+        if (isNaN(amt) || amt <= 0) return;
+        const earned = Number(((amt * rate) / 100).toFixed(2));
+        db.balance = Number((db.balance + earned).toFixed(2));
+        db.txs.unshift({ id: Date.now(), type: "earn", store: st.name, code, amt, delta: earned });
+        saveDb();
+        document.getElementById("mTxMsg").textContent = `[${code}] +${earned.toFixed(2)} ₼ əlavə olundu.`;
+        document.getElementById("saleAmt").value = "";
+        render();
+      });
+
+      document.getElementById("formPay").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const st = getActiveStore();
+        const code = (document.getElementById("posCode").value || db.code).trim().toUpperCase();
+        const pay = Number(parseFloat(document.getElementById("payAmt").value).toFixed(2));
+        if (isNaN(pay) || pay <= 0) return;
+        if (pay > db.balance) {
+          document.getElementById("mPayMsg").textContent = "Balans kifayət etmir.";
+          return;
+        }
+        db.balance = Number((db.balance - pay).toFixed(2));
+        db.txs.unshift({ id: Date.now(), type: "spend", store: st.name, code, amt: pay, delta: pay });
+        saveDb();
+        document.getElementById("mPayMsg").textContent = `[${code}] -${pay.toFixed(2)} ₼ ödənildi.`;
+        document.getElementById("payAmt").value = "";
+        render();
+      });
+
+      document.getElementById("formApply").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("newMName").value.trim();
+        const cat = document.getElementById("newMCat").value.trim();
+        const rate = parseFloat(document.getElementById("newMRate").value) || 5;
+        const phone = document.getElementById("newMPhone").value.trim();
+        if (!name || !cat || !phone) return;
+        db.merchants.unshift({ id: Date.now(), name, cat, phone, rate, status: "pending" });
+        saveDb();
+        document.getElementById("newMName").value = "";
+        document.getElementById("newMCat").value = "";
+        document.getElementById("newMPhone").value = "";
+        document.getElementById("newMMsg").textContent = "Müraciət göndərildi (Admin-dən təsdiqləyin).";
+        render();
+      });
+
+      setupRoleRecovery("customer", () => db.customer.phone);
+      setupRoleRecovery("merchant", () => getActiveStore().phone);
+      setupRoleRecovery("admin", () => db.customer.phone);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
